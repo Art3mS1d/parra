@@ -12,6 +12,7 @@ private final class Parra: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
     private let microphone = Microphone()
+    private let recordingAudio = RecordingAudio()
     private let indicator = Indicator()
     private var harness = Harness.claude
     // Created in start(), so the copy that only installs from the disk image never shows one.
@@ -204,6 +205,7 @@ private final class Parra: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateTimer?.invalidate()
         microphone.stop()
         rightCommand = nil
+        recordingAudio.end(immediate: true)
         capsLock = nil
         if let hotkey { UnregisterEventHotKey(hotkey) }
         if let eventHandler { RemoveEventHandler(eventHandler) }
@@ -566,6 +568,7 @@ private final class Parra: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     if self.audio.count >= 32_000 * 120 { self.release() }
                 }
                 indicator.show()
+                recordingAudio.begin()
             } catch {
                 recording = nil
                 liveDictation = nil
@@ -594,6 +597,7 @@ private final class Parra: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard recording != nil, !releasing else { return }
         recording = nil
         microphone.stop()
+        recordingAudio.end()
         liveDictation?.cancel()
         liveDictation = nil
         audio = Data()
@@ -604,6 +608,7 @@ private final class Parra: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard recording != nil else { return }
         microphone.stop()
         recording = nil
+        recordingAudio.end()
         let live = liveDictation
         liveDictation = nil
         let captured = audio

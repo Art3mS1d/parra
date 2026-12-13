@@ -114,6 +114,13 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         preview.state = hooks.livePreviewEnabled() ? .on : .off
         views.append(preview)
         views += services.keyRows(state.services)
+        let audio = NSPopUpButton()
+        audio.addItems(withTitles: RecordingAudioMode.allCases.map(\.title))
+        audio.selectItem(withTitle: RecordingAudioMode.preferred.title)
+        audio.setAccessibilityLabel("Audio during dictation")
+        audio.target = self
+        audio.action = #selector(selectRecordingAudio(_:))
+        views.append(NSStackView(views: [NSTextField(labelWithString: "Audio during dictation"), audio]))
         views.append(spacer())
         views += section("Shortcut", "Hold a shortcut while you talk, or tap Caps Lock to start and stop.")
         views.append(shortcutCard(state))
@@ -205,6 +212,10 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
 
     @objc private func toggleLivePreview(_ sender: NSButton) {
         hooks.setLivePreview(sender.state == .on)
+    }
+
+    @objc private func selectRecordingAudio(_ sender: NSPopUpButton) {
+        RecordingAudioMode.preferred = RecordingAudioMode.allCases[sender.indexOfSelectedItem]
     }
 
     @objc private func selectShortcut(_ sender: ShortcutRadio) {
